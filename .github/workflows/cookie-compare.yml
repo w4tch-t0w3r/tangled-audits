@@ -1,0 +1,37 @@
+name: cookie-compare-once
+
+# One-off: runs the cookie banner engine on a fixed list from a GitHub
+# runner, to see whether a machine outside the EU is shown the same banners
+# as a visitor in Romania. Triggered only by a push to this branch.
+on:
+  push:
+    branches: [cookie-check]
+    paths: ["cookie/**", ".github/workflows/cookie-compare.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install engine
+        working-directory: cookie
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Where is this runner
+        run: curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E "^(loc|colo)="
+      - name: Run the list
+        working-directory: cookie
+        run: node run-list-ci.mjs out compare-list.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cookie-compare
+          path: cookie/out
+          retention-days: 7

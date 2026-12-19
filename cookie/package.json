@@ -1,0 +1,7 @@
+{
+  "name": "tangled-cookie-check-engine",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": { "playwright": "^1.54.0" }
+}
